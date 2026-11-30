@@ -10,6 +10,8 @@ import android.content.Intent
 import android.os.IBinder
 import com.wanderwildwood.tana.MainActivity
 import com.wanderwildwood.tana.R
+import com.wanderwildwood.tana.store.Brought
+import com.wanderwildwood.tana.store.BroughtStore
 import com.wanderwildwood.tana.store.Entry
 import com.wanderwildwood.tana.store.LocalStore
 import com.wanderwildwood.tana.store.Loc
@@ -28,6 +30,8 @@ sealed interface Job {
     data class Delete(val entries: List<Entry>) : Job
     data class Fetch(val entries: List<Entry>, val purpose: Purpose) : Job
     data class Compress(val sources: List<Entry>, val dest: Loc, val name: String) : Job
+    /** Files picked in Android's file picker, into [dest]; names already there are kept and the new ones numbered. */
+    data class Bring(val picks: List<Brought>, val dest: Loc) : Job
     /** An archive's contents beside it: its one top folder as it is, or several things in a folder named after it. */
     data class Extract(val archive: Entry, val dest: Loc) : Job
 }
@@ -113,6 +117,8 @@ class TransferService : Service() {
 
     private fun run(job: Job, manager: NotificationManager) {
         var lastShown = 0L
+        // Where a job made of several copies is, as a whole: each copy knows only its own file.
+        var shift: (Progress) -> Progress = { it }
         // What a killed process left behind, before this one starts making its own.
         runCatching { PartJournal.sweepLeftovers(this) }
         val transfer = Transfer(
@@ -122,7 +128,8 @@ class TransferService : Service() {
             onPart = { loc, started ->
                 if (started) PartJournal.started(this, loc) else PartJournal.done(this, loc)
             },
-            onProgress = { progress ->
+            onProgress = { reported ->
+                val progress = shift(reported)
                 // An e-ink panel and a notification shade both pay for every redraw. Once a
                 // second, or when a file finishes, is as often as anyone reads it.
                 val now = System.currentTimeMillis()
@@ -137,6 +144,7 @@ class TransferService : Service() {
             when (job) {
                 is Job.Paste -> Work.Finished(job, transfer.paste(job.sources, job.dest, job.mode, job.clash))
                 is Job.Delete -> Work.Finished(job, transfer.delete(job.entries))
+                is Job.Bring -> bring(job, transfer) { shift = it }
                 is Job.Fetch -> {
                     val folder = File(cacheDir, "fetched/${System.currentTimeMillis()}")
                     // Two picked from different folders may share a name; each needs its own file.
@@ -191,6 +199,72 @@ class TransferService : Service() {
         is Job.Fetch -> getString(R.string.notify_fetching)
         is Job.Compress -> getString(R.string.notify_compressing)
         is Job.Extract -> getString(R.string.notify_extracting)
+        is Job.Bring -> getString(R.string.notify_bringing)
+    }
+
+    /**
+     * Each picked file is its own copy through [transfer], so one that cannot be read does not
+     * cost the rest: the others arrive, and the ones that did not are counted. A file whose
+     * name is taken in the folder is kept beside it, numbered. Nothing here is kept past the
+     * copy: the one-time read the picker gave is used now, in this process, and let go.
+     */
+    private fun bring(job: Job.Bring, transfer: Transfer, setShift: ((Progress) -> Progress) -> Unit): Work {
+        // A file that did not say how big it is is measured first: the copy checks what it
+        // wrote against the size, and an unknown one would never match.
+        val picks = job.picks.map { pick ->
+            if (pick.size >= 0) pick else pick.copy(size = measure(pick))
+        }
+        val store = BroughtStore(contentResolver, picks)
+        Stores.setBrought(store)
+        var brought = 0
+        var failed = 0
+        var firstProblem: Exception? = null
+        val filesTotal = picks.size
+        val bytesTotal = picks.sumOf { it.size }
+        // The transfer counts what it has done across every copy it makes; only the totals are
+        // ours to give, and a file that failed is passed over, not forgotten.
+        setShift { p -> p.copy(filesDone = p.filesDone + failed, filesTotal = filesTotal, bytesTotal = bytesTotal) }
+        try {
+            for (entry in store.list("")) {
+                try {
+                    transfer.paste(listOf(entry), job.dest, Mode.COPY, Clash.KEEP_BOTH)
+                    brought++
+                } catch (e: Cancelled) {
+                    throw e
+                } catch (e: Exception) {
+                    failed++
+                    if (firstProblem == null) firstProblem = e
+                }
+            }
+        } finally {
+            Stores.setBrought(null)
+            setShift { it }
+        }
+        return if (Bringing.verdict(brought, failed) == Bringing.Verdict.NONE) {
+            Work.Failed(job, firstProblem ?: IllegalStateException())
+        } else {
+            Work.Finished(job, Outcome(brought, failed))
+        }
+    }
+
+    /** Reads [pick] through once to count its bytes; for the files whose owner gave no size. */
+    private fun measure(pick: Brought): Long = try {
+        contentResolver.openInputStream(pick.uri)?.use { input ->
+            val buffer = ByteArray(64 * 1024)
+            var total = 0L
+            while (true) {
+                if (Transfers.isCancelled()) throw Cancelled()
+                val n = input.read(buffer)
+                if (n < 0) break
+                total += n
+            }
+            total
+        } ?: 0L
+    } catch (e: Cancelled) {
+        throw e
+    } catch (e: Exception) {
+        // Unreadable: the copy meets the same and says so, by name.
+        0L
     }
 
     private fun notification(title: String, progress: Progress?): Notification {

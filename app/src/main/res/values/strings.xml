@@ -236,6 +236,7 @@
     <!-- %1$s is the archive's name -->
     <string name="work_compressed">Made %1$s.</string>
     <string name="work_extracted">Extracted %1$s.</string>
+    <string name="work_bringing">Bringing in %1$d of %2$d</string>
     <string name="work_starting">Starting…</string>
     <string name="work_stop">Stop</string>
     <plurals name="work_copied">
@@ -245,6 +246,14 @@
     <plurals name="work_moved">
         <item quantity="one">Moved %d.</item>
         <item quantity="other">Moved %d.</item>
+    </plurals>
+    <plurals name="work_brought">
+        <item quantity="one">%d file brought in.</item>
+        <item quantity="other">%d files brought in.</item>
+    </plurals>
+    <plurals name="work_bring_failed">
+        <item quantity="one">%d could not be brought in.</item>
+        <item quantity="other">%d could not be brought in.</item>
     </plurals>
     <plurals name="work_deleted">
         <item quantity="one">Deleted %d.</item>
@@ -267,6 +276,8 @@
     <!-- Dialogs -->
 
     <string name="new_folder_title">New folder</string>
+    <string name="action_bring_in">Bring in from another app</string>
+    <string name="action_bring_in_note">Pick files in Android\'s file picker, such as the bug reports. They are copied into this folder.</string>
     <string name="new_folder_confirm">Make it</string>
     <string name="rename_title">Rename</string>
     <string name="rename_confirm">Rename</string>
@@ -415,6 +426,7 @@
     <string name="notify_starting">Starting…</string>
     <string name="notify_copying">Copying</string>
     <string name="notify_moving">Moving</string>
+    <string name="notify_bringing">Bringing in files</string>
     <string name="notify_deleting">Deleting</string>
     <string name="notify_fetching">Fetching from the server</string>
     <string name="notify_compressing">Compressing</string>

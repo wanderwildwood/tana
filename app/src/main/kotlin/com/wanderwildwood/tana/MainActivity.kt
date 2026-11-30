@@ -175,6 +175,11 @@ private fun Browser(
         if (uri != null) vm.addOther(uri, vm.state.value.others.firstOrNull { it.id == replacingOther })
         replacingOther = null
     }
+    // Android's file picker, for files to copy into the open folder. One-time reads only:
+    // nothing is kept past the copy.
+    val bringIn = rememberLauncherForActivityResult(com.wanderwildwood.tana.work.Bringing.Pick()) { uris ->
+        if (uris.isNotEmpty()) vm.bringIn(uris)
+    }
     var about by remember { mutableStateOf(false) }
 
     // Coming back to the app is when a file may have arrived from elsewhere: a download, a
@@ -259,7 +264,7 @@ private fun Browser(
         else -> FolderScreen(state, work, vm, onChooseAgain = { lost ->
             replacingOther = lost.id
             runCatching { pickOther.launch(Uri.parse(lost.uri)) }.onFailure { replacingOther = null }
-        })
+        }, onBringIn = { runCatching { bringIn.launch(Unit) } })
     }
 
     state.info?.let { InfoDialog(it, vm::hash, vm::closeInfo) }

@@ -37,6 +37,14 @@ object Stores {
 
     fun isReadOnly(id: String) = id.startsWith(ZipStore.PREFIX)
 
+    @Volatile
+    private var brought: BroughtStore? = null
+
+    /** The files being brought in from Android's picker, while they are; null when none are. */
+    fun setBrought(store: BroughtStore?) {
+        brought = store
+    }
+
     @Synchronized
     fun setServers(list: List<Server>) {
         val wanted = list.associateBy { it.storeId }
@@ -75,6 +83,7 @@ object Stores {
     @Synchronized
     private fun find(id: String): Store = when {
         id == LocalStore.ID -> phone
+        id == BroughtStore.ID -> brought
         id.startsWith(ZipStore.PREFIX) -> zip(java.io.File(id.removePrefix(ZipStore.PREFIX)))
         else -> servers[id] ?: others[id]
     } ?: throw StoreException(StoreException.Reason.GONE, id)

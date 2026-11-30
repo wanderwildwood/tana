@@ -1096,6 +1096,27 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
         io { Stores.get(entry.loc.store).rename(entry.loc.path, target.path) }
     }
 
+    /**
+     * Files picked in Android's file picker, copied into the folder that is open. The copy is
+     * the ordinary one (see [Job.Bring]); the folder is read again when it ends, and the strip
+     * along the foot says what arrived. Nothing is done while choosing for another app, or
+     * where nothing can be written.
+     */
+    fun bringIn(uris: List<android.net.Uri>) {
+        val s = _state.value
+        val dest = s.folder ?: return
+        if (uris.isEmpty() || s.readOnly || picking != null) return
+        viewModelScope.launch {
+            val picks = withContext(Dispatchers.IO) {
+                runCatching { com.wanderwildwood.tana.work.Bringing.describe(app.contentResolver, uris) }
+            }.getOrElse {
+                notice(Notice.Problem(it))
+                return@launch
+            }
+            start(Job.Bring(picks, dest))
+        }
+    }
+
     fun newFolder(typed: String) {
         val name = Names.valid(typed) ?: return
         val folder = _state.value.folder ?: return

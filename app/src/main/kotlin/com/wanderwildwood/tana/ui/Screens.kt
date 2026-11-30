@@ -282,9 +282,11 @@ fun FolderScreen(
     work: com.wanderwildwood.tana.work.Work,
     vm: BrowserViewModel,
     onChooseAgain: (com.wanderwildwood.tana.store.SafRoot) -> Unit = {},
+    onBringIn: () -> Unit = {},
 ) {
     val context = LocalContext.current
     var more by remember { mutableStateOf(false) }
+    var adding by remember { mutableStateOf(false) }
     var sorting by remember { mutableStateOf(false) }
     var naming by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<com.wanderwildwood.tana.store.Entry?>(null) }
@@ -324,7 +326,10 @@ fun FolderScreen(
                         )
                     } else {
                         BarButton(Icons.Search, stringResource(R.string.cd_search), vm::openSearch)
-                        if (folder != null && !state.readOnly) BarButton(Icons.NewFolder, stringResource(R.string.cd_new_folder)) { naming = true }
+                        if (folder != null && !state.readOnly) BarButton(Icons.NewFolder, stringResource(R.string.cd_new_folder)) {
+                            // Choosing for another app has nothing to bring in: straight to the name.
+                            if (vm.picking != null) naming = true else adding = true
+                        }
                         if (state.place != Place.Recent) BarButton(Icons.Sort, stringResource(R.string.cd_sort)) { sorting = true }
                     }
                 },
@@ -451,6 +456,13 @@ fun FolderScreen(
         )
     }
     if (sorting) SortDialog(state.sort, state.showHidden, state.grid, vm::sortBy, vm::toggleHidden, vm::toggleGrid) { sorting = false }
+    if (adding) {
+        AddHereDialog(
+            onNewFolder = { adding = false; naming = true },
+            onBringIn = { adding = false; onBringIn() },
+            onDismiss = { adding = false },
+        )
+    }
     if (naming) {
         NameDialog(stringResource(R.string.new_folder_title), stringResource(R.string.new_folder_confirm), "", vm::newFolder) { naming = false }
     }

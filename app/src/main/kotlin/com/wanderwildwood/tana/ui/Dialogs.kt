@@ -76,6 +76,17 @@ private fun DialogRow(label: String, note: String? = null, onClick: () -> Unit) 
     DottedRule(start = 0.dp)
 }
 
+/** What can be added to the folder that is open: a new folder, or files from another app. */
+@Composable
+fun AddHereDialog(onNewFolder: () -> Unit, onBringIn: () -> Unit, onDismiss: () -> Unit) {
+    EInkDialog(onDismiss = onDismiss) {
+        DialogRow(stringResource(R.string.new_folder_title), onClick = onNewFolder)
+        DialogRow(stringResource(R.string.action_bring_in), stringResource(R.string.action_bring_in_note), onClick = onBringIn)
+        Spacer(Modifier.height(14.dp))
+        WideButton(stringResource(R.string.close), onDismiss)
+    }
+}
+
 /**
  * Typing a name: a new folder, or a new name for something. The name is chosen up to its
  * extension, so typing replaces "holiday" and leaves ".jpg" alone.

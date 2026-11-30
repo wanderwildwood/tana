@@ -376,6 +376,7 @@ internal fun WorkStrip(work: Work) {
                     is Job.Fetch -> stringResource(R.string.work_fetching)
                     is Job.Compress -> stringResource(R.string.work_compressing, done, p.filesTotal)
                     is Job.Extract -> stringResource(R.string.work_extracting, done, p.filesTotal)
+                    is Job.Bring -> stringResource(R.string.work_bringing, done, p.filesTotal)
                 }
                 val percent = if (p.bytesTotal > 0) " · ${p.bytesDone * 100 / p.bytesTotal}%" else ""
                 head + percent
@@ -389,6 +390,12 @@ internal fun WorkStrip(work: Work) {
                 if (skipped > 0) first + " " + pluralStringResource(R.plurals.work_skipped, skipped, skipped) else first
             }
             is Job.Delete -> pluralStringResource(R.plurals.work_deleted, work.outcome.done, work.outcome.done)
+            is Job.Bring -> {
+                val brought = work.outcome.done
+                val first = pluralStringResource(R.plurals.work_brought, brought, brought)
+                val failed = work.outcome.skipped
+                if (failed > 0) first + " " + pluralStringResource(R.plurals.work_bring_failed, failed, failed) else first
+            }
             is Job.Compress -> stringResource(R.string.work_compressed, job.name)
             is Job.Extract -> stringResource(R.string.work_extracted, job.archive.name)
             is Job.Fetch -> return
