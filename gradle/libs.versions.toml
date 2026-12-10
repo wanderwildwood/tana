@@ -17,7 +17,7 @@ bouncycastle = "1.85.2"
 okhttp = "4.12.0"
 
 junit = "4.13.2"
-json = "20231013"
+json = "20260719"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
