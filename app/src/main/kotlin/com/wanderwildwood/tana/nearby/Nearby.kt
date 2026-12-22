@@ -8,6 +8,7 @@ import android.os.Environment
 import android.os.PowerManager
 import android.os.StatFs
 import com.wanderwildwood.tana.BuildConfig
+import com.wanderwildwood.tana.R
 import com.wanderwildwood.tana.store.Entry
 import com.wanderwildwood.tana.store.LocalStore
 import com.wanderwildwood.tana.store.Loc
@@ -466,7 +467,7 @@ object Nearby {
             )
             receiving = session
             _state.update { it.copy(errand = Errand.Receiving(from.alias, 0, offers.size, 0)) }
-            hold()
+            hold(R.string.notify_nearby_receiving)
             watch(session)
             val answer = JSONObject().put("sessionId", session.id).put("files", JSONObject(session.tokens))
             return Response(200, answer)
@@ -623,9 +624,13 @@ object Nearby {
 
     private suspend fun send(d: Device, entries: List<Entry>, pin: String?) {
         val m = me ?: return
+        // Before the folders are listed, which can take a while on a server: the page is still
+        // in front now, and the service may only be started while it is.
+        hold(R.string.notify_nearby_sending)
         val items = try {
             expand(entries)
         } catch (e: Exception) {
+            letGo()
             finish(Errand.Failed(Why.NOT_READABLE, d.alias))
             return
         }
@@ -639,7 +644,6 @@ object Nearby {
             )
         }
         val client = clientFor(d)
-        hold()
         try {
             val files = JSONObject().apply { offers.forEach { put(it.id, it.json()) } }
             val body = JSONObject().put("info", m.json()).put("files", files).toString().toRequestBody(json)
@@ -998,12 +1002,14 @@ object Nearby {
         _state.update { if (it.errand?.underWay == true) it else it.copy(errand = null) }
     }
 
-    // A transfer keeps the phone awake and its Wi-Fi up, and lets go the moment it ends.
+    // A transfer keeps the phone awake, its Wi-Fi up and the app running, and lets go the moment
+    // it ends.
     private var wake: PowerManager.WakeLock? = null
     private var wifiLock: WifiManager.WifiLock? = null
 
     @Synchronized
-    private fun hold() {
+    private fun hold(words: Int) {
+        NearbyService.hold(app, words)
         if (wake == null) {
             wake = app.getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "tana:nearby").apply {
                 setReferenceCounted(false)
@@ -1021,6 +1027,7 @@ object Nearby {
 
     @Synchronized
     private fun letGo() {
+        NearbyService.letGo()
         runCatching { wake?.release() }
         wake = null
         runCatching { wifiLock?.release() }

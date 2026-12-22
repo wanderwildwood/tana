@@ -288,7 +288,8 @@ class TransferService : Service() {
     }
 
     companion object {
-        private const val CHANNEL = "transfers"
+        /** NearbyService's notification goes here too. */
+        const val CHANNEL = "transfers"
         private const val NOTIFICATION = 1
         private const val ACTION_STOP = "com.wanderwildwood.tana.STOP"
 

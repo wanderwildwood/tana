@@ -37,7 +37,7 @@
     <uses-feature android:name="android.hardware.nfc" android:required="false" />
     <uses-feature android:name="android.hardware.nfc.hce" android:required="false" />
 
-    <!-- A long copy keeps going with the screen off or the app put away. -->
+    <!-- A long copy, or a Nearby transfer, keeps going with the screen off or the app put away. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 
     <queries>
@@ -221,6 +221,12 @@
 
         <service
             android:name=".work.TransferService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <!-- Up while a Nearby send or receive is under way. See nearby/NearbyService.kt. -->
+        <service
+            android:name=".nearby.NearbyService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 

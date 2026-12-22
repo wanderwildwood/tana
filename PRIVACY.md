@@ -20,8 +20,8 @@ policy that cannot be checked is just a promise.
 - **Install packages** (`REQUEST_INSTALL_PACKAGES`) — so that tapping an APK hands it to
   Android's installer. Without it the installer refuses. The app never installs anything itself;
   the installer shows you the app and asks, and asks once whether to allow installs from here.
-- **Foreground service** (`FOREGROUND_SERVICE`) — so a long copy carries on with the screen off,
-  with a notification showing while it runs.
+- **Foreground service** (`FOREGROUND_SERVICE`) — so a long copy or a Nearby transfer carries on
+  with the screen off or the app put away, with a notification showing while it runs.
 - **Multicast** (`CHANGE_WIFI_MULTICAST_STATE`) — so the Nearby page can hear other devices
   announce themselves on the Wi-Fi. Android drops those messages unless an app asks for them; the
   app asks only while that page is open.
