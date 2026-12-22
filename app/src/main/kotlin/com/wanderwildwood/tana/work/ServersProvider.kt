@@ -342,8 +342,11 @@ class ServersProvider : DocumentsProvider() {
         val done = java.util.concurrent.CompletableFuture<Unit>()
         writing[documentId] = done
         val ctx = context!!
+        // From here, not from the close: a frozen app would not hear the close.
+        SaveJob.hold(ctx, done)
         return try {
             ParcelFileDescriptor.open(local, flags, closer()) { problem ->
+                SaveJob.hold(ctx, done)
                 NETWORK.execute {
                     // Why what the app wrote did not reach the server, if it did not. Then the
                     // copy here is the only one, and it is kept where the reader can find it

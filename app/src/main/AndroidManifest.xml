@@ -224,6 +224,12 @@
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
+        <!-- Up while another app's save to a server is written and sent. See SaveJob. -->
+        <service
+            android:name=".work.SaveJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
         <!-- Up while a Nearby send or receive is under way. See nearby/NearbyService.kt. -->
         <service
             android:name=".nearby.NearbyService"
