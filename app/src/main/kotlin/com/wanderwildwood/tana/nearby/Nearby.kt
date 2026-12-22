@@ -193,7 +193,8 @@ object Nearby {
             receiving?.let { end(it, null) }
         }
         sending?.cancel()
-        current?.cancel()
+        outgoing?.call?.cancel()
+        outgoing = null
         unwatchDirect()
         keeping?.cancel()
         keeping = null
@@ -226,7 +227,7 @@ object Nearby {
         d?.stop()
         sc?.cancel()
         devices.clear()
-        letGo()
+        turn.letGoAnyway()
         _state.value = NearbyState()
     }
 
@@ -409,6 +410,7 @@ object Nearby {
     // ---------------------------------------------------------------- receiving
 
     private class Session(
+        val owner: Turn.Owner,
         val id: String,
         val from: String,
         val ip: InetAddress,
@@ -459,6 +461,7 @@ object Nearby {
             _state.update { it.copy(incoming = null) }
             if (!yes || !fits || scope == null) return Response(403)
             val session = Session(
+                owner = turn.hold(R.string.notify_nearby_receiving),
                 id = UUID.randomUUID().toString(),
                 from = from.alias,
                 ip = r.remote,
@@ -467,7 +470,6 @@ object Nearby {
             )
             receiving = session
             _state.update { it.copy(errand = Errand.Receiving(from.alias, 0, offers.size, 0)) }
-            hold(R.string.notify_nearby_receiving)
             watch(session)
             val answer = JSONObject().put("sessionId", session.id).put("files", JSONObject(session.tokens))
             return Response(200, answer)
@@ -591,7 +593,7 @@ object Nearby {
         s.over = true
         if (receiving === s) receiving = null
         s.sockets.forEach { runCatching { it.close() } }
-        letGo()
+        turn.letGo(s.owner)
         _state.update { it.copy(errand = errand) }
     }
 
@@ -599,9 +601,18 @@ object Nearby {
 
     // ---------------------------------------------------------------- sending
 
+    /**
+     * One send, with what a stop needs to end it. Each has its own: one that was stopped may
+     * still be on its way out when the next starts, and must not touch the next one's.
+     */
+    private class Outgoing(val owner: Turn.Owner, val to: Device) {
+        @Volatile var call: Call? = null
+        /** The other side's name for it, once it has accepted. */
+        @Volatile var session: String? = null
+    }
+
     private var sending: Job? = null
-    @Volatile private var current: Call? = null
-    @Volatile private var sendingTo: Pair<Device, String>? = null
+    @Volatile private var outgoing: Outgoing? = null
     private var waitingForPin: Pair<Device, List<Entry>>? = null
 
     fun send(fingerprint: String, entries: List<Entry>) {
@@ -609,66 +620,84 @@ object Nearby {
         val d = devices[fingerprint] ?: return
         synchronized(lock) {
             if (asking != null || _state.value.errand?.underWay == true) return
-            _state.update { it.copy(errand = Errand.Asking(d.alias)) }
+            begin(sc, d, entries, pin = null)
         }
-        sending = sc.launch { send(d, entries, pin = null) }
     }
 
     fun pin(pin: String) {
         val sc = scope ?: return
-        val (d, entries) = waitingForPin ?: return
-        waitingForPin = null
-        _state.update { it.copy(errand = Errand.Asking(d.alias)) }
-        sending = sc.launch { send(d, entries, pin) }
+        synchronized(lock) {
+            val (d, entries) = waitingForPin ?: return
+            waitingForPin = null
+            begin(sc, d, entries, pin)
+        }
     }
 
-    private suspend fun send(d: Device, entries: List<Entry>, pin: String?) {
-        val m = me ?: return
-        // Before the folders are listed, which can take a while on a server: the page is still
-        // in front now, and the service may only be started while it is.
-        hold(R.string.notify_nearby_sending)
-        val items = try {
-            expand(entries)
-        } catch (e: Exception) {
-            letGo()
-            finish(Errand.Failed(Why.NOT_READABLE, d.alias))
-            return
-        }
-        val offers = items.map { (entry, name) ->
-            Offer(
-                id = UUID.randomUUID().toString(),
-                name = name,
-                size = entry.size,
-                type = Names.mime(entry.name).takeIf { it != "*/*" } ?: "application/octet-stream",
-                modified = entry.modified.takeIf { it > 0 }?.let { java.time.Instant.ofEpochMilli(it).toString() },
-            )
-        }
-        val client = clientFor(d)
+    /**
+     * Held from here and not from the coroutine, which may get going only after a stop and the
+     * next transfer's start, and would then take that one's turn. It is also before the folders
+     * are listed, which can take a while on a server: the page is still in front now, and the
+     * service may only be started while it is.
+     */
+    private fun begin(sc: CoroutineScope, d: Device, entries: List<Entry>, pin: String?) {
+        _state.update { it.copy(errand = Errand.Asking(d.alias)) }
+        val out = Outgoing(turn.hold(R.string.notify_nearby_sending), d)
+        outgoing = out
+        sending = sc.launch { send(out, entries, pin) }
+    }
+
+    private suspend fun send(out: Outgoing, entries: List<Entry>, pin: String?) {
+        val d = out.to
+        fun say(errand: Errand) = tell(out, errand)
         try {
+            val m = me ?: return say(Errand.Failed(Why.UNREACHABLE, d.alias))
+            val context = coroutineContext
+            val items = try {
+                expand(entries) { context.ensureActive() }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                return say(Errand.Failed(Why.NOT_READABLE, d.alias))
+            }
+            // Listing does not notice a stop by itself, and the other side is not to be asked
+            // about a send that was stopped.
+            coroutineContext.ensureActive()
+            val offers = items.map { (entry, name) ->
+                Offer(
+                    id = UUID.randomUUID().toString(),
+                    name = name,
+                    size = entry.size,
+                    type = Names.mime(entry.name).takeIf { it != "*/*" } ?: "application/octet-stream",
+                    modified = entry.modified.takeIf { it > 0 }?.let { java.time.Instant.ofEpochMilli(it).toString() },
+                )
+            }
+            val client = clientFor(d)
             val files = JSONObject().apply { offers.forEach { put(it.id, it.json()) } }
             val body = JSONObject().put("info", m.json()).put("files", files).toString().toRequestBody(json)
             val url = d.url("prepare-upload") + (pin?.let { "?pin=" + enc(it) } ?: "")
             // The other side answers when its owner presses Accept, however long that takes.
             val call = client.newBuilder().readTimeout(0, TimeUnit.MILLISECONDS).build()
                 .newCall(okhttp3.Request.Builder().url(url).post(body).build())
-            current = call
+            out.call = call
+            // Again, now that a stop can find the call: one just before had nothing to cancel.
+            coroutineContext.ensureActive()
             val (code, text) = call.execute().use { it.code to (it.body?.string().orEmpty()) }
             coroutineContext.ensureActive()
             when (code) {
                 200 -> Unit
-                204 -> return finish(Errand.Sent(d.alias, offers.size))
+                204 -> return say(Errand.Sent(d.alias, offers.size))
                 401 -> {
-                    waitingForPin = d to entries
-                    return finish(Errand.NeedsPin(d.alias, wrong = pin != null))
+                    turn.ifStill(out.owner) { waitingForPin = d to entries }
+                    return say(Errand.NeedsPin(d.alias, wrong = pin != null))
                 }
-                403 -> return finish(Errand.Declined(d.alias))
-                409, 429 -> return finish(Errand.Failed(Why.BUSY, d.alias))
-                else -> return finish(Errand.Failed(Why.OTHER, d.alias))
+                403 -> return say(Errand.Declined(d.alias))
+                409, 429 -> return say(Errand.Failed(Why.BUSY, d.alias))
+                else -> return say(Errand.Failed(Why.OTHER, d.alias))
             }
             val answer = JSONObject(text)
             val session = answer.getString("sessionId")
             val tokens = answer.getJSONObject("files")
-            sendingTo = d to session
+            out.session = session
             val accepted = offers.indices.filter { tokens.has(offers[it].id) }
             val total = accepted.sumOf { offers[it].size }.coerceAtLeast(1)
             var sent = 0L
@@ -691,7 +720,7 @@ object Nearby {
                                 val now = System.currentTimeMillis()
                                 if (now - lastShown > 1500) {
                                     lastShown = now
-                                    _state.update { it.copy(errand = Errand.Sending(d.alias, done, accepted.size, (sent * 100 / total).toInt().coerceIn(0, 100))) }
+                                    say(Errand.Sending(d.alias, done, accepted.size, (sent * 100 / total).toInt().coerceIn(0, 100)))
                                 }
                             }
                         }
@@ -699,40 +728,48 @@ object Nearby {
                 }
                 val target = d.url("upload") + "?sessionId=${enc(session)}&fileId=${enc(offer.id)}&token=${enc(tokens.getString(offer.id))}"
                 val c = client.newCall(okhttp3.Request.Builder().url(target).post(upload).build())
-                current = c
+                out.call = c
+                coroutineContext.ensureActive()
                 val status = c.execute().use { it.code }
                 if (status != 200) {
-                    return finish(Errand.Failed(if (status == 403 || status == 409) Why.STOPPED_THERE else Why.OTHER, d.alias))
+                    return say(Errand.Failed(if (status == 403 || status == 409) Why.STOPPED_THERE else Why.OTHER, d.alias))
                 }
-                _state.update { it.copy(errand = Errand.Sending(d.alias, done + 1, accepted.size, (sent * 100 / total).toInt().coerceIn(0, 100))) }
+                say(Errand.Sending(d.alias, done + 1, accepted.size, (sent * 100 / total).toInt().coerceIn(0, 100)))
             }
-            finish(Errand.Sent(d.alias, accepted.size))
+            say(Errand.Sent(d.alias, accepted.size))
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: com.wanderwildwood.tana.store.StoreException) {
-            finish(Errand.Failed(Why.NOT_READABLE, d.alias))
+            say(Errand.Failed(Why.NOT_READABLE, d.alias))
         } catch (e: Exception) {
             // A stop pressed here cancels the call, which arrives as an IOException; the errand
             // was already put away by then.
             if (coroutineContext.isActive) {
                 if (BuildConfig.DEBUG) android.util.Log.w(TAG, "send to ${d.address}:${d.port} failed", e) else android.util.Log.w(TAG, "send failed: ${e.javaClass.simpleName}")
-                finish(Errand.Failed(Why.UNREACHABLE, d.alias))
+                say(Errand.Failed(Why.UNREACHABLE, d.alias))
             }
         } finally {
-            current = null
-            sendingTo = null
-            letGo()
+            synchronized(lock) { if (outgoing === out) outgoing = null }
+            turn.letGo(out.owner)
         }
     }
 
-    private fun finish(errand: Errand) = _state.update { it.copy(errand = errand) }
+    /** How a send is going, or how it ended; nothing from one that was stopped, however late. */
+    private fun tell(out: Outgoing, errand: Errand) = turn.ifStill(out.owner) { _state.update { it.copy(errand = errand) } }
 
-    /** Files as they are; folders as every file in them, named by their path from the folder chosen. */
-    private fun expand(entries: List<Entry>): List<Pair<Entry, String>> {
+    /**
+     * Files as they are; folders as every file in them, named by their path from the folder
+     * chosen. [stillWanted] is called before each folder, and throws to end the listing there.
+     */
+    private fun expand(entries: List<Entry>, stillWanted: () -> Unit): List<Pair<Entry, String>> {
         val out = mutableListOf<Pair<Entry, String>>()
         fun walk(e: Entry, name: String) {
-            if (e.isFolder) Stores.get(e.loc.store).list(e.loc.path).forEach { walk(it, "$name/${it.name}") }
-            else out += e to name
+            if (e.isFolder) {
+                stillWanted()
+                Stores.get(e.loc.store).list(e.loc.path).forEach { walk(it, "$name/${it.name}") }
+            } else {
+                out += e to name
+            }
         }
         entries.forEach { walk(it, it.name) }
         return out
@@ -981,21 +1018,25 @@ object Nearby {
      * left holding half a file and waiting.
      */
     fun stopErrand() {
-        synchronized(lock) {
+        val out = synchronized(lock) {
             receiving?.let { end(it, null) }
-        }
-        sending?.cancel()
-        current?.cancel()
-        sendingTo?.let { (d, session) ->
-            scope?.launch {
-                runCatching {
-                    val request = okhttp3.Request.Builder().url(d.url("cancel") + "?sessionId=" + enc(session)).post(ByteArray(0).toRequestBody(null)).build()
-                    clientFor(d).newCall(request).execute().close()
-                }
+            sending?.cancel()
+            waitingForPin = null
+            // Now, and not when the send gets round to ending: it may be held up in a slow read.
+            // Let go first, so that nothing it still says can follow the errand's going.
+            turn.letGoAnyway()
+            _state.update { it.copy(errand = null) }
+            outgoing.also { outgoing = null }
+        } ?: return
+        // After the cancel above: a call made since then finds that out before it is run.
+        out.call?.cancel()
+        val session = out.session ?: return
+        scope?.launch {
+            runCatching {
+                val request = okhttp3.Request.Builder().url(out.to.url("cancel") + "?sessionId=" + enc(session)).post(ByteArray(0).toRequestBody(null)).build()
+                clientFor(out.to).newCall(request).execute().close()
             }
         }
-        waitingForPin = null
-        _state.update { it.copy(errand = null) }
     }
 
     fun errandSeen() {
@@ -1003,12 +1044,12 @@ object Nearby {
     }
 
     // A transfer keeps the phone awake, its Wi-Fi up and the app running, and lets go the moment
-    // it ends.
+    // it ends. Whose turn it is to do so is [turn]'s business.
+    private val turn = Turn(::keepUp, ::letDown)
     private var wake: PowerManager.WakeLock? = null
     private var wifiLock: WifiManager.WifiLock? = null
 
-    @Synchronized
-    private fun hold(words: Int) {
+    private fun keepUp(words: Int) {
         NearbyService.hold(app, words)
         if (wake == null) {
             wake = app.getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "tana:nearby").apply {
@@ -1025,8 +1066,7 @@ object Nearby {
         }
     }
 
-    @Synchronized
-    private fun letGo() {
+    private fun letDown() {
         NearbyService.letGo()
         runCatching { wake?.release() }
         wake = null
