@@ -176,12 +176,17 @@ object UnsentSaves {
         return file.path
     }
 
+    /** Made here, and by MainActivity before any save has failed. */
+    fun channel(context: Context) {
+        context.getSystemService(NotificationManager::class.java).createNotificationChannel(
+            NotificationChannel(CHANNEL, context.getString(R.string.unsent_channel), NotificationManager.IMPORTANCE_DEFAULT),
+        )
+    }
+
     /** A notification with [title] and [text], which opens [where] (as [keep] gives it) when there is one. */
     private fun tell(context: Context, title: String, text: String, where: String?) {
         val manager = context.getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, context.getString(R.string.unsent_channel), NotificationManager.IMPORTANCE_DEFAULT),
-        )
+        channel(context)
         val id = NOTIFICATION_BASE + (System.currentTimeMillis() % 100_000).toInt()
         // Opens the folder the copy is in, with the copy picked out (Asked.reveal).
         val show = Intent(context, MainActivity::class.java)

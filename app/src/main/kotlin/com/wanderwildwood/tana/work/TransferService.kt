@@ -100,9 +100,7 @@ class TransferService : Service() {
         // Before anything that might return early: a service started in the foreground that
         // does not call this within a few seconds takes the whole app down with it.
         val manager = getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, getString(R.string.notify_channel), NotificationManager.IMPORTANCE_LOW),
-        )
+        channel(this)
         startForeground(NOTIFICATION, notification(getString(R.string.notify_starting), null))
 
         val job = Transfers.take()
@@ -293,5 +291,12 @@ class TransferService : Service() {
         private const val CHANNEL = "transfers"
         private const val NOTIFICATION = 1
         private const val ACTION_STOP = "com.wanderwildwood.tana.STOP"
+
+        /** Made here, and by MainActivity before anything is copied. */
+        fun channel(context: Context) {
+            context.getSystemService(NotificationManager::class.java).createNotificationChannel(
+                NotificationChannel(CHANNEL, context.getString(R.string.notify_channel), NotificationManager.IMPORTANCE_LOW),
+            )
+        }
     }
 }

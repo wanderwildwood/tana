@@ -57,7 +57,9 @@ import com.wanderwildwood.tana.work.ServerGate
 import com.wanderwildwood.tana.work.PdfSource
 import com.wanderwildwood.tana.work.Picking
 import com.wanderwildwood.tana.work.Printer
+import com.wanderwildwood.tana.work.TransferService
 import com.wanderwildwood.tana.work.Transfers
+import com.wanderwildwood.tana.work.UnsentSaves
 import com.wanderwildwood.tana.work.Work
 import com.wanderwildwood.tana.ui.ArmedScope
 import com.wanderwildwood.tana.ui.DarkSelection
@@ -71,6 +73,11 @@ class MainActivity : ComponentActivity() {
         // Only on a fresh start: turned round or brought back, the reader is wherever they
         // had got to, not wherever the app was first asked to open.
         if (savedInstanceState == null) asked = intent
+        // Made now rather than with the first notification: from Android 13 on, an app built for
+        // Android 12 is allowed none until it has a channel and is in front, when Android asks. An
+        // unsent save is told of from the background, where the first one would be dropped.
+        TransferService.channel(this)
+        UnsentSaves.channel(this)
         setContent {
             ThemeMMD(colorScheme = monochrome, typography = houseTypography) { DarkSelection {
                 ArmedScope {
