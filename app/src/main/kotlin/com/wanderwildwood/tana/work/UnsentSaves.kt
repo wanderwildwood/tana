@@ -27,7 +27,10 @@ import java.util.Locale
 object UnsentSaves {
 
     const val FOLDER = "Unsent saves"
-    private const val CHANNEL = "unsent"
+    private const val CHANNEL = "unsent_light"
+
+    /** The channel before it asked for the notification light; see [LightChannel]. */
+    private const val CHANNEL_NO_LIGHT = "unsent"
 
     /** Inside the app's own files, where a copy goes when Download has no room. */
     private const val APP_FOLDER = "unsent"
@@ -178,7 +181,9 @@ object UnsentSaves {
 
     /** Made here, and by MainActivity before any save has failed. */
     fun channel(context: Context) {
-        context.getSystemService(NotificationManager::class.java).createNotificationChannel(
+        LightChannel.ensure(
+            context.getSystemService(NotificationManager::class.java),
+            CHANNEL_NO_LIGHT,
             NotificationChannel(CHANNEL, context.getString(R.string.unsent_channel), NotificationManager.IMPORTANCE_DEFAULT),
         )
     }
