@@ -18,8 +18,8 @@ android {
         // tablets. Anything newer is asked for where it is used.
         minSdk = 30
         targetSdk = 31
-        versionCode = 64
-        versionName = "0.9.33"
+        versionCode = 65
+        versionName = "0.9.34"
     }
 
     // A real keystore in signing/ signs every build type when it is present, so the
