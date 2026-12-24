@@ -4,6 +4,7 @@ import android.content.Context
 import com.wanderwildwood.tana.store.Loc
 import com.wanderwildwood.tana.store.SafRoot
 import com.wanderwildwood.tana.store.Server
+import com.wanderwildwood.tana.ui.DarkMode
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -24,7 +25,8 @@ class Prefs(context: Context) {
 
     /** The text reader's size, as a place in [TEXT_SIZES]. */
     var textSize: Int
-        get() = prefs.getInt("text_size", DEFAULT_TEXT_SIZE).coerceIn(0, TEXT_SIZES.lastIndex)
+        // KompaktOS sets the text size for the whole phone.
+        get() = if (DarkMode.phoneDecides(app)) DEFAULT_TEXT_SIZE else prefs.getInt("text_size", DEFAULT_TEXT_SIZE).coerceIn(0, TEXT_SIZES.lastIndex)
         set(value) = prefs.edit().putInt("text_size", value.coerceIn(0, TEXT_SIZES.lastIndex)).apply()
 
     /** Folders as a grid of small pictures. */

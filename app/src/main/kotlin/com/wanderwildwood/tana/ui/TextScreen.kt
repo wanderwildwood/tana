@@ -105,11 +105,13 @@ fun TextScreen(source: PdfSource?, title: String?, markdown: Boolean, onBack: ()
                 title = { TextMMD(text = title ?: asked.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = { BarButton(Icons.Back, stringResource(R.string.cd_back), onBack) },
                 actions = {
-                    SizeButton(small = true, description = stringResource(R.string.text_smaller)) {
-                        if (size > 0) { size--; prefs.textSize = size }
-                    }
-                    SizeButton(small = false, description = stringResource(R.string.text_larger)) {
-                        if (size < Prefs.TEXT_SIZES.lastIndex) { size++; prefs.textSize = size }
+                    if (!DarkMode.phoneDecides(context)) {
+                        SizeButton(small = true, description = stringResource(R.string.text_smaller)) {
+                            if (size > 0) { size--; prefs.textSize = size }
+                        }
+                        SizeButton(small = false, description = stringResource(R.string.text_larger)) {
+                            if (size < Prefs.TEXT_SIZES.lastIndex) { size++; prefs.textSize = size }
+                        }
                     }
                 },
             )
