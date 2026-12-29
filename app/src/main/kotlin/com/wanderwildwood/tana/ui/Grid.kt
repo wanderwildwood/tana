@@ -32,6 +32,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -161,7 +163,7 @@ private fun Tile(
                 Modifier.align(Alignment.TopStart).padding(6.dp).size(28.dp).background(paper).border(1.dp, ink),
                 contentAlignment = Alignment.Center,
             ) {
-                CheckboxMMD(checked = selected, onCheckedChange = { onPress() })
+                CheckboxMMD(checked = selected, onCheckedChange = { onPress() }, modifier = Modifier.semantics { contentDescription = entry.name; toggleableState = ToggleableState(selected) })
             }
         }
     }
