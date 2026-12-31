@@ -1,0 +1,568 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cabinet</string>
+
+    <!-- ============================================================ -->
+    <!-- Asking for access, on first launch -->
+
+    <string name="access_title">Cabinet braucht Zugriff auf deinen Speicher.</string>
+    <string name="access_body">Android versteckt das hinter einem eigenen Schalter namens „Zugriff auf alle Dateien“. Die Schaltfläche öffnet diese Seite; schalte den Schalter für Cabinet ein und komm zurück. Cabinet nutzt ihn nur, um anzuzeigen und zu verwalten, was auf diesem Telefon ist; die Über-Seite sagt, was sie sonst noch tut.</string>
+    <string name="access_about">Über Cabinet</string>
+    <string name="access_not_now">Jetzt nicht</string>
+    <string name="access_open">Einstellung öffnen</string>
+
+    <!-- ============================================================ -->
+    <!-- The start page -->
+
+    <string name="home_recent">Zuletzt</string>
+    <string name="home_recent_note">Im letzten Monat auf dem Telefon geändert</string>
+    <string name="home_downloads">Downloads</string>
+    <!-- Opens the page that sends to and receives from LocalSend on other devices -->
+    <string name="home_nearby">In der Nähe</string>
+    <string name="home_nearby_note">Senden und empfangen mit LocalSend im selben WLAN</string>
+    <!-- Section headings on the start page -->
+    <string name="home_section_phone">Auf dem Telefon</string>
+    <string name="home_section_pinned">Angeheftet</string>
+    <string name="home_section_servers">Server</string>
+    <!-- Under a storage volume's name: "12 GB free of 32 GB" -->
+    <string name="home_free_of">%1$s frei von %2$s</string>
+    <string name="home_add_server">Server hinzufügen</string>
+    <string name="home_section_other_apps">Aus anderen Apps</string>
+    <!-- Opens Android's folder picker, to add a folder another app offers (Termux's home, say) -->
+    <string name="home_section_opens">Öffnet Ordner und Downloads</string>
+    <string name="opens_asks">Android fragt, welche App</string>
+    <string name="opens_asks_note">Tippe und wähle dann Cabinet und Immer</string>
+    <string name="opens_other_note_short">Eine andere App. Tippen für die Änderung</string>
+    <string name="opens_other_note">Android öffnet sie ohne Nachfrage in einer anderen App, %1$s, weil sie einmal mit „Immer“ gewählt wurde. Tippe auf der nächsten Seite auf „Standardeinstellungen löschen“, komm zurück und tippe erneut auf diese Zeile.</string>
+    <string name="opens_other_open">Diese Seite öffnen</string>
+    <string name="home_add_other">Ordner aus einer anderen App hinzufügen</string>
+    <!-- A folder from another app after a long press; a tap now takes it off the start page -->
+    <string name="home_remove_armed">Entfernen — erneut tippen</string>
+    <!-- A pinned folder after a long press; a tap now takes it off the start page -->
+    <string name="home_unpin_armed">Lösen — erneut tippen</string>
+    <string name="volume_phone">Telefonspeicher</string>
+    <string name="volume_card">SD-Karte</string>
+
+    <!-- ============================================================ -->
+    <!-- A folder -->
+
+    <string name="cd_back">Zurück</string>
+    <string name="cd_search">Suchen</string>
+    <string name="cd_new_folder">Neuer Ordner</string>
+    <string name="cd_sort">Sortieren und anzeigen</string>
+    <string name="cd_info">Über</string>
+    <string name="cd_clear_selection">Auswahl aufheben</string>
+    <string name="folder_reading">Wird gelesen…</string>
+    <string name="folder_empty">Nichts hier.</string>
+    <string name="folder_try_again">Erneut versuchen</string>
+    <!-- A folder added from another app (in Android's folder picker) can no longer be reached. %1$s is its name -->
+    <string name="other_lost">„%1$s“ ist jetzt nicht erreichbar: Der Ordner wurde vielleicht gelöscht oder das Telefon erlaubt dieser App keinen Zugriff mehr darauf. Wähle den Ordner erneut. Bis dahin bleibt er auf der Startseite.</string>
+    <string name="other_choose_again">Ordner erneut wählen</string>
+    <!-- One line above a server folder after a swipe down on its first page -->
+    <string name="folder_pull_asking">Ordner wird erneut gelesen…</string>
+    <string name="folder_pull_done">Aktuell</string>
+    <!-- Top bar while things are selected -->
+    <!-- While choosing files for another app: the button that hands them back -->
+    <!-- Shown inside Android's own file picker when a server does not answer -->
+    <!-- Said to another app that saved a server's file, on its next read of it. Passwords
+         (aikotoba) recognises the words "changed on the server", so they stay as they are. -->
+    <string name="provider_save_failed">„%1$s“ hat den Server nicht erreicht: %2$s</string>
+    <!-- The name a new file gets on a server when the app saving it gives none -->
+    <string name="provider_new_file">Neue Datei</string>
+    <string name="provider_unreachable">Der Server hat nicht geantwortet. Ist er an und ist dieses Telefon in seinem Netzwerk?</string>
+    <!-- A notification when a save from another app did not reach the server. %1$s is the file's name -->
+    <string name="unsent_channel">Speichervorgänge, die einen Server nicht erreicht haben</string>
+    <string name="unsent_title">„%1$s“ wurde nicht auf dem Server gespeichert</string>
+    <!-- The same notification on the lock screen, which names no file -->
+    <string name="unsent_public">Ein Speichervorgang hat den Server nicht erreicht</string>
+    <!-- Why, given as %1$s in the lines below, when the server's file changed since it was read -->
+    <string name="unsent_changed">Die Datei hat sich auf dem Server geändert, seit sie geöffnet wurde, daher wurde sie nicht ersetzt.</string>
+    <!-- %1$s is why; %2$s is where the copy is, such as Download/Unsent saves/notes (not sent 2026-11-17 14.05).txt -->
+    <string name="unsent_kept">%1$s Was du gespeichert hast, bleibt auf diesem Telefon in %2$s.</string>
+    <string name="unsent_kept_app">%1$s Was du gespeichert hast, bleibt in dieser App, da der Ordner Downloads keinen Platz hatte. Es wandert dorthin, sobald Platz ist. Tippe hier, um es zu sehen.</string>
+    <string name="unsent_not_kept">%1$s Es konnte keine Kopie auf diesem Telefon behalten werden. Speichere erneut aus der App, die du verwendet hast.</string>
+    <!-- Why, when the server could not be reached, or did not take the file -->
+    <string name="unsent_unreachable">Der Server konnte nicht erreicht werden.</string>
+    <string name="unsent_refused">Der Server hat sie nicht angenommen.</string>
+    <!-- Why, when the app that saved the file let it go without closing it properly -->
+    <string name="unsent_unfinished">Die App, die sie gespeichert hat, hat die Datei nicht ordentlich geschlossen, daher wurde sie nicht gesendet.</string>
+    <!-- A copy kept inside the app that has now gone to Download; %1$s is where, as in unsent_kept -->
+    <string name="unsent_moved_title">Ein Speichervorgang, der den Server nicht erreicht hat, ist jetzt in Downloads</string>
+    <string name="unsent_moved">Er blieb in dieser App, während der Ordner Downloads keinen Platz hatte. Jetzt ist er in %1$s.</string>
+    <!-- Why, when this app was stopped (by Android, or swiped away) before the save went to the server -->
+    <string name="unsent_stopped">Diese App wurde gestoppt, bevor der Speichervorgang gesendet wurde, daher hat er den Server möglicherweise nicht erreicht.</string>
+    <plurals name="pick_attach">
+        <item quantity="one">%1$d Datei wählen</item>
+        <item quantity="other">%1$d Dateien wählen</item>
+    </plurals>
+    <!-- The top bar while another app is asking: what it is asking for -->
+    <string name="pick_title_file">Datei wählen</string>
+    <string name="pick_title_files">Dateien wählen</string>
+    <string name="pick_title_save">Speichern unter</string>
+    <string name="pick_title_folder">Ordner wählen</string>
+    <!-- Choosing a folder for another app: the button, on the folder being looked at -->
+    <string name="pick_for_app">Für %1$s</string>
+    <string name="pick_for_unknown">Für eine App</string>
+    <string name="pick_unknown_app">eine App</string>
+    <string name="pick_folder_root">Wähle einen Ordner im Speicher. Die oberste Ebene des Speichers und der Ordner Downloads können nicht an eine App gegeben werden.</string>
+    <string name="pick_folder_confirm">%1$s Lese- und Schreibzugriff auf „%2$s“ und alles darin geben, jetzt und künftig?</string>
+    <string name="pick_folder_allow">Erlauben</string>
+    <string name="pick_use_folder">Diesen Ordner wählen</string>
+    <!-- Saving for another app: the file name box, the button, and the button when the name is taken (tap again) -->
+    <string name="pick_save_name">Dateiname</string>
+    <string name="pick_save_again">Ersetzen</string>
+    <string name="pick_save_here">Hier speichern</string>
+    <string name="pick_save_replace">„%1$s“ ist hier. Erneut tippen zum Ersetzen</string>
+    <string name="pick_save_is_folder">Dieser Name ist ein Ordner.</string>
+    <string name="pick_save_not_here">Öffne einen Ordner auf dem Telefon, um darin zu speichern.</string>
+    <!-- Under a picture tapped while choosing for another app; it is sent back as it is -->
+    <string name="preview_attach">Anhängen</string>
+    <!-- The same, when the asking app takes several: adds it to (or takes it out of) the ones chosen -->
+    <string name="preview_choose">Wählen</string>
+    <string name="preview_unchoose">Weglassen</string>
+    <string name="preview_failed">Dieses Bild kann nicht angezeigt werden. Es kann trotzdem angehängt werden.</string>
+    <!-- A spreadsheet opened in this app, to be looked through -->
+    <string name="sheet_find">Suchen</string>
+    <string name="sheet_finding">Wird gesucht…</string>
+    <plurals name="sheet_rows">
+        <item quantity="one">%1$s Zeile</item>
+        <item quantity="other">%1$s Zeilen</item>
+    </plurals>
+    <plurals name="sheet_found">
+        <item quantity="one">%1$s von %2$s Zeile</item>
+        <item quantity="other">%1$s von %2$s Zeilen</item>
+    </plurals>
+    <string name="sheet_cut">Zu groß, um alles zu lesen: Nur die ersten %1$s Zeilen sind hier.</string>
+    <string name="sheet_failed">Diese Tabelle kann hier nicht gelesen werden. „Öffnen mit“ unter „Mehr“ übergibt sie an eine andere App.</string>
+    <string name="sheet_empty">Nichts in diesem Blatt.</string>
+    <!-- On a row opened from a spreadsheet, for a cell whose column has no heading -->
+    <string name="sheet_column">Spalte %1$s</string>
+
+    <!-- A PDF read in this app, a page to a screen -->
+    <!-- At the foot of the page; a tap on it asks for a page to go to. "Page 12 of 80" -->
+    <string name="pdf_page">Seite %1$s von %2$s</string>
+    <string name="pdf_go_title">Zu Seite springen</string>
+    <!-- Under the box a page number is typed in. "1 to 80" -->
+    <string name="pdf_go_range">%1$s bis %2$s</string>
+    <string name="pdf_go">Los</string>
+    <string name="name_needed">Gib zuerst einen Namen ein.</string>
+    <string name="name_invalid">Ein Name darf keinen Schrägstrich enthalten.</string>
+    <string name="pdf_locked">Dieses PDF ist mit einem Passwort gesperrt. Cabinet kann ein gesperrtes nicht öffnen; eine andere App vielleicht.</string>
+    <string name="pdf_failed">Diese Datei kann hier nicht als PDF gelesen werden. Eine andere App schafft es vielleicht.</string>
+    <string name="text_smaller">Kleinerer Text</string>
+    <string name="text_larger">Größerer Text</string>
+    <string name="text_empty">Diese Datei ist leer.</string>
+    <string name="text_binary">Diese Datei ist kein Text und kann daher hier nicht angezeigt werden. Eine andere App öffnet sie vielleicht.</string>
+    <string name="text_big">Diese Datei ist zu groß, um sie hier zu lesen. Eine andere App schafft es vielleicht.</string>
+    <string name="text_failed">Diese Datei kann hier nicht gelesen werden. Eine andere App schafft es vielleicht.</string>
+    <string name="pdf_hand_on">Mit anderer App öffnen</string>
+    <plurals name="selected">
+        <item quantity="one">%d ausgewählt</item>
+        <item quantity="other">%d ausgewählt</item>
+    </plurals>
+    <string name="select_all">Alle</string>
+    <!-- The bar along the foot of the screen while things are selected -->
+    <string name="action_copy">Kopieren</string>
+    <string name="action_move">Verschieben</string>
+    <string name="action_delete">Löschen</string>
+    <string name="action_delete_armed">Endgültig löschen, kein Rückgängig — erneut tippen</string>
+    <string name="action_delete_trash_armed">In den Papierkorb verschieben — erneut tippen</string>
+    <!-- Said above the armed Delete button, so the second tap is known before it is made -->
+    <plurals name="delete_note_trash">
+        <item quantity="one">Dies kommt in den Papierkorb und bleibt %d Tag. Papierkorb auf der Startseite holt es zurück.</item>
+        <item quantity="other">Dies kommt in den Papierkorb und bleibt %d Tage. Papierkorb auf der Startseite holt es zurück.</item>
+    </plurals>
+    <string name="delete_note_server">Ein Server hat in dieser App keinen Papierkorb, daher kann dies hier nicht rückgängig gemacht werden. Der eigene Papierkorb des Servers könnte es noch enthalten.</string>
+    <string name="delete_note_forever">Dies kann nicht rückgängig gemacht werden: Es wird sofort gelöscht, ohne Papierkorb.</string>
+    <!-- The start page row and the Trash page -->
+    <string name="home_trash">Papierkorb</string>
+    <plurals name="home_trash_note">
+        <item quantity="one">Vom Telefon gelöscht, %d Tag aufbewahrt</item>
+        <item quantity="other">Vom Telefon gelöscht, %d Tage aufbewahrt</item>
+    </plurals>
+    <string name="trash_title">Papierkorb</string>
+    <plurals name="trash_rule">
+        <item quantity="one">%d Tag aufbewahrt, dann endgültig weg. Server haben hier keinen Papierkorb.</item>
+        <item quantity="other">%d Tage aufbewahrt, dann endgültig weg. Server haben hier keinen Papierkorb.</item>
+    </plurals>
+    <string name="trash_none">Nichts im Papierkorb.</string>
+    <!-- %1$s is a date, %2$s the name of the folder it was deleted from -->
+    <string name="trash_deleted">Gelöscht %1$s · aus %2$s</string>
+    <string name="trash_restore">Wiederherstellen</string>
+    <string name="trash_forever">Endgültig löschen</string>
+    <string name="trash_forever_armed">Endgültig löschen — erneut tippen</string>
+    <string name="trash_empty">Papierkorb leeren</string>
+    <string name="trash_empty_armed">Papierkorb endgültig leeren — erneut tippen</string>
+    <!-- %1$s is the name, %2$s the folder it went back to -->
+    <string name="trash_restored">„%1$s“ nach %2$s wiederhergestellt.</string>
+    <string name="action_more">Mehr</string>
+    <!-- In the "More" dialog -->
+    <string name="action_share">Teilen</string>
+    <string name="action_send_nearby">In der Nähe senden</string>
+    <string name="action_open_with">Öffnen mit…</string>
+    <string name="action_print">Drucken…</string>
+    <string name="action_rename">Umbenennen</string>
+    <string name="action_info">Info</string>
+    <string name="action_pin">Auf der Startseite anheften</string>
+    <!-- Makes one zip archive of what is chosen, in this folder -->
+    <string name="action_compress">Komprimieren</string>
+    <!-- Unpacks a zip beside it: its one top folder as it is, or its contents in a folder named after it -->
+    <string name="action_extract">Hier entpacken</string>
+    <!-- The name of a zip made from several things at once -->
+    <string name="archive_name">Archiv</string>
+    <string name="close">Schließen</string>
+    <string name="cancel">Abbrechen</string>
+
+    <!-- The strip along the foot while things have been picked up with Copy or Move -->
+    <plurals name="carry_copy">
+        <item quantity="one">%d Element zum Kopieren</item>
+        <item quantity="other">%d Elemente zum Kopieren</item>
+    </plurals>
+    <plurals name="carry_move">
+        <item quantity="one">%d Element zum Verschieben</item>
+        <item quantity="other">%d Elemente zum Verschieben</item>
+    </plurals>
+    <string name="carry_paste">Hier einfügen</string>
+    <string name="carry_open_a_folder">Öffne den Ordner, in den sie sollen.</string>
+
+    <!-- The strip along the foot while a copy, move or delete is running. "3 of 12" -->
+    <string name="work_copying">Kopiere %1$d von %2$d</string>
+    <string name="work_moving">Verschiebe %1$d von %2$d</string>
+    <string name="work_deleting">Lösche %1$d von %2$d</string>
+    <string name="work_fetching">Wird vom Server geholt</string>
+    <string name="work_compressing">Komprimiere %1$d von %2$d</string>
+    <string name="work_extracting">Entpacke %1$d von %2$d</string>
+    <!-- %1$s is the archive's name -->
+    <string name="work_compressed">%1$s erstellt.</string>
+    <string name="work_extracted">%1$s entpackt.</string>
+    <string name="work_bringing">Hole %1$d von %2$d herein</string>
+    <string name="work_starting">Wird gestartet…</string>
+    <string name="work_stop">Stopp</string>
+    <plurals name="work_copied">
+        <item quantity="one">%d kopiert.</item>
+        <item quantity="other">%d kopiert.</item>
+    </plurals>
+    <plurals name="work_moved">
+        <item quantity="one">%d verschoben.</item>
+        <item quantity="other">%d verschoben.</item>
+    </plurals>
+    <plurals name="work_brought">
+        <item quantity="one">%d Datei hereingeholt.</item>
+        <item quantity="other">%d Dateien hereingeholt.</item>
+    </plurals>
+    <plurals name="work_bring_failed">
+        <item quantity="one">%d konnte nicht hereingeholt werden.</item>
+        <item quantity="other">%d konnten nicht hereingeholt werden.</item>
+    </plurals>
+    <plurals name="work_deleted">
+        <item quantity="one">%d gelöscht.</item>
+        <item quantity="other">%d gelöscht.</item>
+    </plurals>
+    <plurals name="work_skipped">
+        <item quantity="one">%d war schon vorhanden und wurde unberührt gelassen.</item>
+        <item quantity="other">%d waren schon vorhanden und wurden unberührt gelassen.</item>
+    </plurals>
+    <string name="work_stopped">Gestoppt. Was angekommen ist, bleibt erhalten; nichts halb Kopiertes bleibt zurück.</string>
+
+    <!-- One-line notices -->
+    <string name="notice_busy">Warte zuerst, bis der laufende Vorgang fertig ist.</string>
+    <string name="notice_file_gone">Diese Datei ist nicht mehr hier.</string>
+    <string name="notice_nothing_opens">Nichts auf dem Telefon öffnet diese Art von Datei.</string>
+    <string name="notice_nothing_prints">Dieses Telefon hat nichts zum Drucken.</string>
+    <string name="notice_folders_not_shared">Ein Ordner kann nicht geteilt werden. Öffne ihn und wähle die Dateien.</string>
+
+    <!-- ============================================================ -->
+    <!-- Dialogs -->
+
+    <string name="new_folder_title">Neuer Ordner</string>
+    <string name="action_bring_in">Aus anderer App hereinholen</string>
+    <string name="action_bring_in_note">Wähle Dateien in Androids Dateiauswahl, etwa die Fehlerberichte. Sie werden in diesen Ordner kopiert.</string>
+    <string name="new_folder_confirm">Erstellen</string>
+    <string name="rename_title">Umbenennen</string>
+    <string name="rename_confirm">Umbenennen</string>
+
+    <string name="sort_title">Sortieren und anzeigen</string>
+    <string name="sort_name">Name</string>
+    <string name="sort_date">Datum</string>
+    <string name="sort_size">Größe</string>
+    <string name="sort_type">Typ</string>
+    <!-- Under the order in use; pressing it again turns it round -->
+    <string name="sort_name_forward">A bis Z</string>
+    <string name="sort_name_reversed">Z bis A</string>
+    <string name="sort_date_forward">Neueste zuerst</string>
+    <string name="sort_date_reversed">Älteste zuerst</string>
+    <string name="sort_size_forward">Größte zuerst</string>
+    <string name="sort_size_reversed">Kleinste zuerst</string>
+    <string name="sort_type_forward">Nach Endung, A bis Z</string>
+    <string name="sort_type_reversed">Nach Endung, Z bis A</string>
+    <string name="sort_grid">Als Raster anzeigen</string>
+    <string name="sort_grid_note">Bilder und Videos auf dem Telefon erscheinen als kleine Bilder.</string>
+    <string name="sort_hidden">Versteckte Dateien anzeigen</string>
+    <string name="sort_hidden_note">Namen, die mit einem Punkt beginnen; dort speichern Apps ihre eigenen Dinge.</string>
+
+    <!-- When pasting finds names already taken. "2 of these are already here" -->
+    <plurals name="clash_title">
+        <item quantity="one">„%2$s“ ist bereits hier.</item>
+        <item quantity="other">%1$d davon sind bereits hier.</item>
+    </plurals>
+    <string name="clash_keep_both">Beide behalten</string>
+    <plurals name="clash_skip">
+        <item quantity="one">Weglassen</item>
+        <item quantity="other">Weglassen</item>
+    </plurals>
+    <plurals name="clash_replace">
+        <item quantity="one">Ersetzen</item>
+        <item quantity="other">Ersetzen</item>
+    </plurals>
+    <plurals name="clash_replace_armed">
+        <item quantity="one">Ersetzen — das hier wird gelöscht; erneut tippen</item>
+        <item quantity="other">Ersetzen — die hier werden gelöscht; erneut tippen</item>
+    </plurals>
+
+    <string name="info_where">Wo</string>
+    <string name="info_size">Größe</string>
+    <string name="info_contains">Enthält</string>
+    <string name="info_counting">Wird gezählt…</string>
+    <!-- A folder: "1.2 GB in 340 files" -->
+    <plurals name="info_size_in_files">
+        <item quantity="one">%1$s in %2$d Datei</item>
+        <item quantity="other">%1$s in %2$d Dateien</item>
+    </plurals>
+    <string name="info_modified">Geändert</string>
+    <string name="info_type">Art</string>
+    <string name="info_sha256">SHA-256</string>
+    <string name="info_sha256_work_out">Berechnen</string>
+    <string name="info_sha256_working">Ganze Datei wird gelesen…</string>
+
+    <string name="trouble_close">Schließen</string>
+
+    <!-- ============================================================ -->
+    <!-- A server -->
+
+    <string name="server_add_title">Server hinzufügen</string>
+    <!-- Home's Nextcloud account: Home (the launcher) signs in to Nextcloud once for the whole
+         phone, and this app can use that account. %1$s is the user, %2$s the server without https:// -->
+    <string name="home_account_use">Das Nextcloud-Konto des Telefons verwenden</string>
+    <string name="home_account_in_use">%1$s auf %2$s, von Home.</string>
+    <string name="home_account_stop">Nicht mehr verwenden</string>
+    <!-- %1$s is home_account_kept -->
+    <string name="home_account_signed_out">Home ist bei Nextcloud abgemeldet, also diese App auch. Deine %1$s bleiben auf dem Telefon.</string>
+    <string name="home_account_kept">angehefteten Elemente und kopierten Dateien</string>
+    <string name="server_edit_title">Server</string>
+    <string name="server_name">Name</string>
+    <string name="server_name_hint">Wie er hier heißen soll</string>
+    <string name="server_host">Adresse</string>
+    <string name="server_host_hint">192.168.1.20 oder seine Tailscale-Adresse</string>
+    <string name="server_share">Freigabe</string>
+    <string name="server_share_hint">Der Name des freigegebenen Ordners</string>
+    <string name="server_user">Benutzer</string>
+    <string name="server_user_hint">Leer lassen, um als Gast hineinzugehen</string>
+    <string name="server_password">Passwort</string>
+    <string name="server_kind">Art</string>
+    <string name="server_kind_smb">Samba- oder Windows-Freigabe</string>
+    <string name="server_kind_dav">Nextcloud oder WebDAV</string>
+    <string name="server_dav_host_hint">http://192.168.1.20:11000</string>
+    <string name="server_dav_user_hint">Dein Benutzername dort</string>
+    <string name="server_dav_password">App-Passwort</string>
+    <string name="server_dav_note">Bei einer Nextcloud genügt ihre Adresse. Erstelle ein App-Passwort für dieses Telefon in Nextcloud unter Einstellungen → Sicherheit → Geräte &amp; Sitzungen und gib es hier ein. Bei einem anderen WebDAV-Server: die vollständige Adresse des Ordners, etwa https://app.koofr.net/dav/Koofr für Koofr, mit deiner E-Mail als Benutzer. Außerhalb des Hauses erreicht das Telefon ihn nur, wenn die Adresse von dort erreichbar ist, etwa eine Tailscale-Adresse mit eingeschaltetem Tailscale.</string>
+    <string name="server_note">Die freigegebenen Laufwerke auf einem Samba- oder Windows-Server. Außerhalb des Hauses erreicht das Telefon ihn nur, wenn die Adresse des Servers von dort erreichbar ist, etwa eine Tailscale-Adresse mit eingeschaltetem Tailscale.</string>
+    <string name="server_save">Speichern</string>
+    <string name="server_discard_armed">Du hast diesen Server nicht gespeichert. Drücke erneut Schließen, um ohne Speichern zu verlassen.</string>
+    <string name="server_need_address">Speichern braucht zuerst eine Adresse.</string>
+    <string name="server_need_share">Speichern braucht zuerst den Namen des freigegebenen Ordners.</string>
+    <string name="server_checking">Wird auf Erreichbarkeit geprüft…</string>
+    <!-- The same, where Save was, in the top bar -->
+    <string name="server_checking_short">Prüfe…</string>
+    <string name="server_remove">Diesen Server entfernen</string>
+    <string name="server_remove_armed">Entfernen — erneut tippen</string>
+
+    <!-- ============================================================ -->
+    <!-- Search -->
+
+    <string name="search_hint">Wörter im Namen</string>
+    <!-- The search screen's title: "In Music", or the second one when searching the whole phone -->
+    <string name="search_within">In %1$s</string>
+    <string name="search_everywhere">Überall auf dem Telefon</string>
+    <string name="search_go">Suchen</string>
+    <string name="search_running">Wird gesucht…</string>
+    <string name="search_none">Nichts gefunden.</string>
+    <string name="kind_any">Alles</string>
+    <string name="kind_documents">Dokumente</string>
+    <string name="kind_images">Bilder</string>
+    <string name="kind_audio">Audio</string>
+    <string name="kind_video">Video</string>
+    <string name="kind_archives">Archive</string>
+    <string name="kind_apps">Apps</string>
+
+    <!-- ============================================================ -->
+    <!-- Problems. %1$s is the name of the file, folder, server or share concerned. -->
+
+    <string name="problem_folder_unreadable">„%1$s“ kann nicht gelesen werden.</string>
+    <string name="problem_gone">„%1$s“ ist nicht mehr da.</string>
+    <string name="problem_already_there">Etwas namens „%1$s“ ist bereits da.</string>
+    <string name="problem_cannot_make_folder">Der Ordner „%1$s“ konnte hier nicht erstellt werden.</string>
+    <string name="problem_cannot_rename">„%1$s“ konnte nicht umbenannt werden.</string>
+    <string name="problem_cannot_delete">„%1$s“ konnte nicht gelöscht werden.</string>
+    <string name="problem_cannot_trash">„%1$s“ konnte nicht in den Papierkorb verschoben werden und wurde daher nicht gelöscht.</string>
+    <string name="problem_cannot_restore">„%1$s“ konnte nicht zurückgelegt werden. Es ist noch im Papierkorb.</string>
+    <string name="problem_cannot_write">„%1$s“ konnte nicht geschrieben werden. Vielleicht fehlt der Platz.</string>
+    <string name="problem_server_unreachable">%1$s ist nicht erreichbar. Prüfe außerhalb des Hauses, ob Tailscale an ist.</string>
+    <string name="problem_login_refused">Der Server hat diesen Benutzer und dieses Passwort nicht akzeptiert.</string>
+    <string name="problem_no_such_share">Der Server hat keine Freigabe namens „%1$s“.</string>
+    <string name="problem_not_allowed">Der Server erlaubt das für „%1$s“ nicht.</string>
+    <string name="problem_server_error">Der Server hat abgelehnt, wegen „%1$s“.</string>
+    <string name="problem_into_itself">„%1$s“ kann nicht in sich selbst verschoben werden.</string>
+    <string name="problem_read_only">In „%1$s“ kann nichts geändert werden. Kopiere es zuerst heraus.</string>
+    <string name="problem_not_webdav">Unter %1$s antwortet nichts als WebDAV-Ordner. Bei einer Nextcloud genügt ihre Adresse.</string>
+    <string name="problem_untrusted">Das Zertifikat von %1$s ist nicht vertrauenswürdig, daher wurde nichts dorthin gesendet.</string>
+    <string name="problem_plain_http">Nichts wurde an %1$s gesendet: Es beginnt mit http:// und liegt im Internet, dein Passwort würde also ungeschützt übertragen. Ändere die Serveradresse auf https:// oder auf eine Adresse in deinem Heimnetz oder VPN.</string>
+    <string name="problem_other">Das hat nicht funktioniert: %1$s</string>
+
+    <!-- ============================================================ -->
+    <!-- The notification while a copy runs -->
+
+    <string name="notify_channel">Kopieren und Verschieben</string>
+    <string name="notify_starting">Wird gestartet…</string>
+    <string name="notify_copying">Wird kopiert</string>
+    <string name="notify_moving">Wird verschoben</string>
+    <string name="notify_bringing">Dateien werden hereingeholt</string>
+    <string name="notify_deleting">Wird gelöscht</string>
+    <string name="notify_fetching">Wird vom Server geholt</string>
+    <string name="notify_compressing">Wird komprimiert</string>
+    <string name="notify_extracting">Wird entpackt</string>
+    <string name="notify_nearby_sending">Wird an ein Gerät in der Nähe gesendet</string>
+    <string name="notify_nearby_receiving">Wird von einem Gerät in der Nähe empfangen</string>
+    <string name="notify_progress">%1$d von %2$d</string>
+    <string name="notify_stop">Stopp</string>
+
+    <!-- ============================================================ -->
+    <!-- About -->
+
+    <string name="about_title">Cabinet %1$s</string>
+    <string name="about_body">Ein Dateimanager, bei dem die freigegebenen Laufwerke auf deinen eigenen Servern Orte wie jeder andere sind und andere Apps darüber öffnen und speichern. Eine Kopie wird vollständig geschrieben oder gar nicht.</string>
+    <string name="about_privacy_title">Datenschutz</string>
+    <string name="about_privacy_servers">Die App verbindet sich nur mit den Servern, die du eingerichtet hast (Samba, Nextcloud oder WebDAV), und auf der Seite „In der Nähe“ mit den Geräten, an die du sendest oder von denen du Dateien annimmst. Deine Anmeldedaten bleiben auf diesem Telefon, versiegelt mit einem Schlüssel, der es nie verlässt, und werden nur an diesen Server gesendet. An den Hersteller der App wird nichts gesendet.</string>
+    <string name="about_privacy_phone">Sie bittet um Zugriff auf alle Dateien auf dem Telefon, weil ein Dateimanager das braucht, und um das Installieren von Paketen, damit ein angetipptes APK beim Android-Installer landet. Sie hält eine lange Kopie oder eine Übertragung in der Nähe auch bei ausgeschaltetem Bildschirm am Laufen (Wake-Lock und Benachrichtigung). Standort wird nur erfragt, um auf der Seite „In der Nähe“ ein Wi-Fi-Direct-Netzwerk zu starten oder beizutreten; die App liest nie, wo das Telefon ist.</string>
+    <string name="about_privacy_nearby">„In der Nähe“ ist nur eingeschaltet, solange die Seite offen ist. Dann meldet das Telefon seinen Namen im WLAN (dafür hält es einen Multicast-Lock) und teilt, wenn du zwei Telefone aneinanderhältst (NFC), einen Netzwerknamen und ein Passwort. Dateien kommen nur an, wenn du sie annimmst.</string>
+    <string name="about_privacy_picker">Cabinet kann anderen Apps antworten, die um eine Datei, einen Ordner oder einen Speicherort bitten. Es zeigt, welche App fragt, und eine App bekommt nur, was du dort wählst: Ein Ordner wird erst nach deiner Bestätigung freigegeben, nie der ganze Speicher oder der Ordner Downloads. Wenn eine andere App eine Datei auf einem deiner Server speichert und der Speichervorgang nicht ankommt, bleibt eine Kopie in Download/Nicht gesendete Speicherungen, bis du sie löschst; eine Deinstallation lässt sie dort.</string>
+    <string name="about_privacy_close">Es gibt keine Werbung, keine Analyse und kein Tracking. „Lamas füttern“ unter Über öffnet nur beim Antippen eine Spendenseite (square.link) im Browser. Die App sendet nichts dorthin; wenn du spendest, wird die Zahlung auf dieser Seite von Square abgewickelt, nicht von dieser App. Website, Kontaktadresse und Quellcode unter Über sowie die Seiten der einzelnen Bibliotheken unter Lizenzen werden genauso geöffnet, nur wenn du sie antippst.</string>
+    <string name="about_terms_title">Bedingungen</string>
+    <string name="about_terms">Diese App ist freie Software unter der GNU General Public License, nur Version 3, ohne Gewährleistung: Nutzung auf eigenes Risiko. Vom Telefon gelöschte Dateien warten 7 Tage im Papierkorb; von einem Server gelöschte Dateien können hier nicht zurückgeholt werden. Ein Dateimanager kann alles auf dem Telefon löschen oder überschreiben; prüfe, was ausgewählt ist, bevor du eine Schaltfläche drückst. Eine Spende über „Lamas füttern“ ist freiwillig und schaltet nichts frei: Die App ist mit oder ohne Spende gleich.</string>
+    <string name="licences_title">Lizenzen</string>
+    <string name="licences_back">Zurück</string>
+    <string name="licences_source_head">Quellcode</string>
+    <string name="licences_no_text">%s benötigt hier keinen Lizenztext.</string>
+    <string name="licences_licence">Diese App wird unter der GNU General Public License, nur Version 3, veröffentlicht. Copyright wander wildwood. Was ihr zugrunde liegt, behält seine eigenen Lizenzen, unten aufgeführt.</string>
+    <string name="licences_full_head">Vollständige Texte</string>
+    <string name="licences_full_gpl">GNU General Public License v3 (Volltext)</string>
+    <string name="licences_full_apache">Apache License 2.0 (Volltext)</string>
+    <string name="licences_full_ofl">SIL Open Font License 1.1 (Volltext)</string>
+    <string name="licences_full_mpl">Mozilla Public License 2.0 (Volltext)</string>
+    <string name="about_no_browser_address">Es ist kein Browser installiert. Die Adresse lautet %1$s.</string>
+    <string name="about_feed_the_llamas">Lamas füttern</string>
+    <string name="about_close">Schließen</string>
+
+    <!-- ============================================================ -->
+    <!-- Nearby: LocalSend on other devices on the same Wi-Fi -->
+
+    <string name="nearby_title">In der Nähe</string>
+    <plurals name="nearby_send_title">
+        <item quantity="one">%d Element senden</item>
+        <item quantity="other">%d Elemente senden</item>
+    </plurals>
+    <!-- %1$s is the name other devices see; a tap changes it -->
+    <string name="nearby_visible_as">Andere Geräte sehen dieses Telefon als %1$s</string>
+    <string name="nearby_port_taken">Dieses Telefon ist %1$s, aber eine andere App hier belegt LocalSends Port, daher finden Geräte es vielleicht nicht</string>
+    <string name="nearby_no_wifi">Nicht im WLAN. Geräte werden im selben WLAN-Netzwerk gefunden.</string>
+    <string name="nearby_visible_note">Nur solange diese Seite offen ist. Tippen, um den Namen zu ändern.</string>
+    <string name="nearby_rename_title">Name auf anderen Geräten</string>
+    <string name="nearby_section_devices">Geräte in der Nähe</string>
+    <string name="nearby_section_send_to">Senden an</string>
+    <string name="nearby_looking">Wird gesucht…</string>
+    <string name="nearby_none">Keine gefunden. LocalSend muss auf dem anderen Gerät geöffnet sein, im selben WLAN.</string>
+    <string name="nearby_look_again">Erneut suchen</string>
+    <string name="nearby_send_note">Tippe ein Gerät an, um zu senden. Der Besitzer wird um Annahme gebeten.</string>
+    <string name="nearby_receive_note">Um hierher zu senden, wähle dieses Telefon in LocalSend auf dem anderen Gerät. Du wirst gefragt, bevor etwas ankommt; Dateien landen in Downloads.</string>
+    <!-- %1$s is the device -->
+    <string name="nearby_asking">Warten auf die Annahme durch %1$s…</string>
+    <!-- "Sending 2 of 5 to Laptop · 40%" -->
+    <string name="nearby_sending">Sende %1$d von %2$d an %3$s · %4$d%%</string>
+    <plurals name="nearby_sent">
+        <item quantity="one">%1$d Datei an %2$s gesendet.</item>
+        <item quantity="other">%1$d Dateien an %2$s gesendet.</item>
+    </plurals>
+    <string name="nearby_declined">%1$s hat abgelehnt.</string>
+    <string name="nearby_receiving">Empfange %1$d von %2$d von %3$s · %4$d%%</string>
+    <plurals name="nearby_received">
+        <item quantity="one">%1$d Datei von %2$s ist in Downloads.</item>
+        <item quantity="other">%1$d Dateien von %2$s sind in Downloads.</item>
+    </plurals>
+    <plurals name="nearby_not_whole">
+        <item quantity="one">%d kam nicht vollständig an und wurde nicht behalten.</item>
+        <item quantity="other">%d kamen nicht vollständig an und wurden nicht behalten.</item>
+    </plurals>
+    <string name="nearby_failed_unreachable">%1$s konnte nicht erreicht werden.</string>
+    <string name="nearby_failed_busy">%1$s ist mit einer anderen Übertragung beschäftigt.</string>
+    <string name="nearby_failed_stopped">%1$s hat die Übertragung gestoppt.</string>
+    <string name="nearby_failed_unreadable">Das Ausgewählte konnte nicht gelesen werden.</string>
+    <string name="nearby_failed_other">%1$s hat die Dateien nicht angenommen.</string>
+    <string name="nearby_open_downloads">Downloads öffnen</string>
+    <!-- "Laptop wants to send 3 files (12 MB)" -->
+    <plurals name="nearby_incoming_title">
+        <item quantity="one">%1$s möchte %2$d Datei senden (%3$s)</item>
+        <item quantity="other">%1$s möchte %2$d Dateien senden (%3$s)</item>
+    </plurals>
+    <string name="nearby_incoming_where">Sie kommen in Downloads.</string>
+    <string name="nearby_incoming_no_room">Auf dem Telefon ist kein Platz dafür.</string>
+    <string name="nearby_accept">Annehmen</string>
+    <string name="nearby_decline">Ablehnen</string>
+    <string name="nearby_pin_title">%1$s fragt nach seiner PIN</string>
+    <string name="nearby_pin_wrong">Falsche PIN für %1$s. Versuche es erneut.</string>
+    <string name="nearby_pin_send">Senden</string>
+    <!-- Away from Wi-Fi: a Wi-Fi Direct network of the phone's own, joined by an NFC tap -->
+    <string name="nearby_section_away">Ohne WLAN</string>
+    <string name="nearby_away_start">Hier ein Netzwerk starten</string>
+    <string name="nearby_away_start_note">Android möchte dafür, dass Standort eingeschaltet und für diese App erlaubt ist. Cabinet liest nie, wo du bist.</string>
+    <string name="nearby_away_join">Um dem Netzwerk eines anderen Telefons beizutreten, halte dieses an das andere.</string>
+    <string name="nearby_away_join_nfc_off">Um dem eines anderen Telefons per Antippen beizutreten, schalte NFC in den Einstellungen ein.</string>
+    <string name="nearby_away_join_no_nfc">Dieses Telefon hat kein NFC, um dem eines anderen per Antippen beizutreten. Tritt seinem Netzwerk stattdessen in den WLAN-Einstellungen bei.</string>
+    <string name="nearby_away_starting">Netzwerk wird gestartet…</string>
+    <!-- %1$s is the network's name, %2$s its password -->
+    <string name="nearby_away_hosting">Netzwerk %1$s ist aktiv, Passwort %2$s. Halte ein anderes Telefon mit Cabinet auf dessen Seite „In der Nähe“ an dieses. Ein Laptop kann dem Netzwerk in seinen WLAN-Einstellungen beitreten und LocalSend öffnen.</string>
+    <string name="nearby_away_stop">Netzwerk stoppen</string>
+    <string name="nearby_away_restarting">Netzwerk %1$s ist weggebrochen. Wird mit demselben Namen und Passwort %2$s neu gestartet…</string>
+    <string name="nearby_away_joining">Beitritt zum Netzwerk von %1$s…</string>
+    <string name="nearby_away_waiting">Beitritt… warte auf das Netzwerk des anderen Telefons. Halte die Telefone zusammen.</string>
+    <string name="nearby_away_joined">Im Netzwerk von %1$s. Es steht in der Liste oben.</string>
+    <string name="nearby_away_leave">Netzwerk verlassen</string>
+    <string name="nearby_away_wifi_off">Schalte zuerst WLAN ein. Es muss mit nichts verbunden sein.</string>
+    <string name="nearby_away_location_off">Schalte zuerst den Standort ein: Ohne ihn startet oder betritt Android kein solches Netzwerk. Danach kann er wieder ausgeschaltet werden.</string>
+    <string name="nearby_away_unsupported">Dieses Telefon kann kein Wi-Fi-Direct-Netzwerk aufbauen.</string>
+    <string name="nearby_away_busy">Wi-Fi Direct ist beschäftigt. Versuche es gleich noch einmal.</string>
+    <string name="nearby_away_no_answer">Der Beitritt hat innerhalb einer halben Minute nicht geklappt. Prüfe, ob das andere Telefon sein Netzwerk noch anzeigt, und halte die Telefone erneut aneinander.</string>
+    <string name="nearby_away_other">Das hat nicht funktioniert. Versuche es erneut.</string>
+    <!-- shared-about: contact row + privacy section (edit in /opt/projects/shared-about) -->
+    <string name="about_write_to">Schreib an %1$s</string>
+    <string name="about_no_mail_app">Es ist keine E-Mail-App installiert. Die Adresse lautet %1$s.</string>
+    <!-- shared-about: what a screen reader says for an About drawer, the heading passed in -->
+    <string name="about_open_drawer">%1$s öffnen</string>
+    <string name="about_close_drawer">%1$s schließen</string>
+    <string name="about_intro_head">Was sie macht</string>
+    <string name="about_contact_head">Kontakt</string>
+    <string name="about_links_head">Links</string>
+    <string name="privacy_who_title">Wer wir sind</string>
+    <string name="privacy_who">Diese App wird von wander wildwood entwickelt, einem unabhängigen Entwickler: eine Person, kein Unternehmen. Damit ist wander wildwood verantwortlich für alles, was die App selbst verarbeitet, und das ist sehr wenig: Was du eingibst, bleibt auf diesem Telefon. Hinaus geht nur, was du auf einem hinzugefügten Server mit der von dir angegebenen Anmeldung öffnest, kopierst oder löschst, und was du an ein ausgewähltes Gerät in der Nähe sendest. Beim Entwickler kommt nichts an.</string>
+    <string name="privacy_contact_title">So erreichst du uns</string>
+    <string name="privacy_contact">Schreib an email@wanderthe.dev, zu deinen Daten oder allem anderen.</string>
+    <string name="privacy_rights_title">Deine Rechte</string>
+    <string name="privacy_rights">Nach der DSGVO kannst du Auskunft über die zu dir gespeicherten Daten verlangen, ihre Berichtigung oder Löschung, die Einschränkung der Verarbeitung oder Widerspruch dagegen, eine Kopie mitnehmen, eine Einwilligung widerrufen und dich bei einer Aufsichtsbehörde beschweren. Da die App nur auf deinem Telefon speichert, kannst du das meiste selbst tun: Entferne einen Server und die dafür gespeicherte Anmeldung auf der Startseite, leere den Papierkorb auf der Seite „Papierkorb“ (er liegt im Speicher des Telefons, daher bleiben die Dateien beim Löschen der App-Daten oder Deinstallieren dort), lösche die App-Daten in den Android-Einstellungen oder deinstalliere die App. Ein eigener Server ist deiner: Was er aufbewahrt, liegt bei dir.</string>
+    <string name="privacy_basis_title">Rechtsgrundlage und Speicherdauer</string>
+    <string name="privacy_basis">Die App übermittelt dem Entwickler keine personenbezogenen Daten, daher braucht er dafür keine Rechtsgrundlage nach der DSGVO. Was die App auf diesem Telefon tut, tut sie für dich und deinen eigenen Gebrauch. Wenn sie einen Dienst oder Server kontaktiert, tut sie das, um eine von dir genutzte Funktion bereitzustellen (Artikel 6 Absatz 1 Buchstabe b DSGVO).</string>
+    <string name="privacy_kept">Was die App auf diesem Telefon speichert, bleibt, bis du es löschst, die App-Daten in den Android-Einstellungen löschst oder die App deinstallierst. Was außerhalb der App gespeichert, geteilt oder synchronisiert wird, bleibt dort, bis es dort entfernt wird. Wie lange ein Dienst oder Server eine Anfrage aufbewahrt, bestimmt, wer ihn betreibt.</string>
+    <string name="privacy_home">Wenn Home, der Launcher des Autors, auf dem Telefon installiert ist, folgt die App seinem Dunkelmodus-Schalter. Sie fragt Home nur, ob der Dunkelmodus an ist, und die Antwort bleibt auf dem Telefon.</string>
+    <string name="legal_updated">Zuletzt aktualisiert am 29. Dezember 2026.</string>
+    <!-- /shared-about -->
+    <string name="settings_dark">Dunkelmodus</string>
+    <string name="page_arrow_previous">Vorherige Seite</string>
+    <string name="page_arrow_next">Nächste Seite</string>
+</resources>
